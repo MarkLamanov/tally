@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tally</title>
+  <meta name="description" content="A personal calorie and protein log.">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tally">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main>
+    <!-- TODAY -->
+    <section id="screen-today">
+      <header class="daybar">
+        <button class="round" id="prev-day" aria-label="Previous day">‹</button>
+        <h1 id="day-title">Today</h1>
+        <button class="round" id="next-day" aria-label="Next day">›</button>
+      </header>
+
+      <div class="card totals" id="totals"></div>
+      <button class="primary wide" id="go-goals" hidden>Set your daily goals</button>
+
+      <button id="creatine" class="creatine">
+        <span class="tick" aria-hidden="true"></span>
+        <span><b id="creatine-title"></b><span class="hint" id="creatine-hint"></span></span>
+      </button>
+
+      <div id="quick-block">
+        <h2>Quick add</h2>
+        <form class="quick-form" id="quick-cal-form" novalidate>
+          <input id="quick-cal" inputmode="decimal" autocomplete="off" placeholder="Just calories, e.g. 300" aria-label="Calories to add" aria-describedby="quick-error">
+          <button class="primary" aria-label="Add calories">Add</button>
+        </form>
+        <form class="quick-form" id="quick-protein-form" novalidate>
+          <input id="quick-protein" inputmode="decimal" autocomplete="off" placeholder="Just protein (g), e.g. 25" aria-label="Grams of protein to add" aria-describedby="quick-error">
+          <button class="primary" aria-label="Add protein">Add</button>
+        </form>
+        <p class="error" id="quick-error" role="alert"></p>
+        <div class="chips" id="quick-list"></div>
+      </div>
+
+      <div class="row-head">
+        <h2>Eaten</h2>
+        <button class="text-btn" id="add-entry">Add something else</button>
+      </div>
+      <ul class="list" id="entry-list"></ul>
+      <p class="empty" id="entry-empty">Nothing logged yet.</p>
+    </section>
+
+    <!-- MY FOODS -->
+    <section id="screen-foods" hidden>
+      <header class="row-head top">
+        <h1>My Foods</h1>
+        <button class="primary" id="new-food">New food</button>
+      </header>
+      <p class="hint" id="adding-to"></p>
+      <input type="search" id="food-search" placeholder="Search my foods" aria-label="Search my foods" autocomplete="off">
+      <ul class="list" id="food-list"></ul>
+      <p class="empty" id="food-empty"></p>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="screen-settings" hidden>
+      <header class="row-head top"><h1>Settings</h1></header>
+
+      <form class="card" id="goals-form" novalidate>
+        <h2>Daily goals</h2>
+        <div class="pair">
+          <label>Calories
+            <input id="goal-cal" inputmode="decimal" autocomplete="off">
+          </label>
+          <label>Protein (g)
+            <input id="goal-protein" inputmode="decimal" autocomplete="off">
+          </label>
+        </div>
+        <p class="error" id="goals-error" role="alert"></p>
+        <button class="primary wide">Save goals</button>
+      </form>
+
+      <div class="card">
+        <h2>Creatine</h2>
+        <label class="check">
+          <input type="checkbox" id="creatine-on"> Remind me on the Today screen
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>Backup</h2>
+        <p>Your log is stored only on this device. Save a copy now and then, so you don't lose it if you delete the app or change phones.</p>
+        <p class="hint" id="last-backup"></p>
+        <button class="primary wide" id="backup">Save a backup</button>
+        <button class="secondary wide" id="restore">Restore from a backup</button>
+        <input type="file" id="restore-file" accept=".json,application/json" hidden>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Screens">
+    <button data-tab="today">Today</button>
+    <button data-tab="foods">My Foods</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+
+  <!-- One form, used for both saved foods and logged entries -->
+  <dialog id="sheet" aria-labelledby="sheet-title">
+    <form id="sheet-form" novalidate>
+      <h2 id="sheet-title"></h2>
+      <label>Name
+        <input id="f-name" maxlength="80" autocomplete="off">
+      </label>
+      <label id="row-serving">Serving <span class="hint">(optional)</span>
+        <input id="f-serving" maxlength="40" placeholder="e.g. 100 g or 1 cup" autocomplete="off">
+      </label>
+      <div class="pair">
+        <label>Calories
+          <input id="f-cal" inputmode="decimal" autocomplete="off">
+        </label>
+        <label>Protein (g)
+          <input id="f-protein" inputmode="decimal" autocomplete="off">
+        </label>
+      </div>
+      <div id="row-qty">
+        <label for="f-qty">Servings</label>
+        <div class="stepper">
+          <button type="button" class="round" id="qty-minus" aria-label="Half a serving less">−</button>
+          <input id="f-qty" inputmode="decimal" autocomplete="off">
+          <button type="button" class="round" id="qty-plus" aria-label="Half a serving more">+</button>
+        </div>
+      </div>
+      <label class="check" id="row-save">
+        <input type="checkbox" id="f-save"> Also save to My Foods
+      </label>
+      <p class="error" id="sheet-error" role="alert"></p>
+      <button class="primary wide" id="sheet-submit"></button>
+      <div class="pair">
+        <button type="button" class="danger" id="sheet-delete">Delete</button>
+        <button type="button" class="secondary" id="sheet-cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" hidden>
+    <span id="toast-text"></span>
+    <button id="toast-action"></button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
